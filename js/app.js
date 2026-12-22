@@ -96,6 +96,7 @@
       'btnRec', 'recTime', 'recDot', 'inAudio', 'btnAddAudio', 'voiceControls', 'btnVoicePlay', 'rngVoiceVol', 'valVoiceVol', 'btnRemoveVoice', 'recHint',
       'btnNewCard', 'btnReplay', 'btnSound', 'btnReceiver', 'chkFx', 'rngVolume',
       'btnPng', 'btnVideo', 'btnLink', 'btnShare', 'btnPrivacy', 'btnClearStorage', 'toast', 'modal', 'btnModalClose', 'autosave', 'tabBody',
+      'btnQr', 'qrModal', 'qrCard', 'qrFrame', 'qrCanvas', 'qrTooLong', 'qrHow', 'qrMediaNote', 'qrMeta', 'btnQrSave', 'btnQrCopy', 'btnQrClose', 'btnQrCloseX',
     ];
     ids.forEach((id) => {
       el[id] = document.getElementById(id);
@@ -679,7 +680,112 @@
     return out;
   }
 
+  /* ---- QR·링크용 초경량 상태 압축 (v2: q 코드) ----
+     아이들이 만든 카드를 QR로 찍을 때 너무 빽빽해지지 않도록
+     기본값은 빼고, 장식은 7글자(32진수)씩으로 줄여 담는다.
+     기존 #card=z… / #card=j… 링크도 그대로 읽을 수 있다. */
+  function toB36(n, width) {
+    n = Math.round(+n);
+    if (!isFinite(n) || n < 0) n = 0;
+    const max = Math.pow(36, width) - 1;
+    if (n > max) n = max;
+    let s = n.toString(36);
+    while (s.length < width) s = '0' + s;
+    return s;
+  }
+
+  function packDecoList(decos) {
+    const keys = window.DECO_KEYS || [];
+    let out = '';
+    (decos || []).forEach((d) => {
+      if (!d || d.k === 'photo') return;
+      const ki = keys.indexOf(d.k);
+      if (ki < 0) return;
+      out += toB36(ki, 1) + toB36(clampNum(+d.x, 0, 100), 2) + toB36(clampNum(+d.y, 0, 100), 2) + toB36(clampNum(Math.round((+d.s || 1) * 100), 0, 1295), 2);
+    });
+    return out;
+  }
+
+  function unpackDecoList(str) {
+    const keys = window.DECO_KEYS || [];
+    const out = [];
+    for (let i = 0; i + 7 <= str.length; i += 7) {
+      const ki = parseInt(str[i], 36);
+      const x = parseInt(str.slice(i + 1, i + 3), 36);
+      const y = parseInt(str.slice(i + 3, i + 5), 36);
+      const sp = parseInt(str.slice(i + 5, i + 7), 36);
+      const k = keys[ki];
+      if (!k || !isFinite(x) || !isFinite(y) || !isFinite(sp)) continue;
+      out.push({ id: newDecoId(), k, x, y, s: sp / 100 });
+    }
+    return out;
+  }
+
+  function buildQrSlim(s) {
+    const presetId = window.PRESET_MAP[s.preset] ? s.preset : window.PRESETS[0].id;
+    const def = makeDefaultState(presetId);
+    let pi = window.PRESETS.findIndex((p) => p.id === presetId);
+    if (pi < 0) pi = 0;
+    const o = { p: pi };
+    if (s.recipient !== def.recipient) o.r = s.recipient;
+    if (s.sender !== def.sender) o.s = s.sender;
+    if (s.title !== def.title) o.t = s.title;
+    if (s.message !== def.message) o.m = s.message;
+    if (+s.textX !== 50) o.tx = +s.textX;
+    if (+s.textY !== 24) o.ty = +s.textY;
+    if (Math.abs(+s.lh - 1.6) > 0.001) o.lh = +(+s.lh).toFixed(2);
+    if (+s.size !== 100) o.sz = +s.size;
+    if (!s.autoSize) o.au = 0;
+    if (!s.fx) o.fx = 0;
+    if (s.bgm) o.bgm = 1;
+    if (+s.volume !== 65) o.vol = +s.volume;
+    o.d = packDecoList(s.decos);
+    return o;
+  }
+
+  function decodePackedShare(o) {
+    let pid = null;
+    if (typeof o.p === 'number' && window.PRESETS[o.p]) pid = window.PRESETS[o.p].id;
+    else if (typeof o.p === 'string' && window.PRESET_MAP[o.p]) pid = o.p;
+    const base = makeDefaultState(pid || window.PRESETS[0].id);
+    return {
+      ...base,
+      recipient: o.r == null ? base.recipient : String(o.r),
+      sender: o.s == null ? base.sender : String(o.s),
+      title: o.t == null ? base.title : String(o.t),
+      message: o.m == null ? base.message : String(o.m).slice(0, 240),
+      textX: o.tx == null ? 50 : +o.tx,
+      textY: o.ty == null ? 24 : +o.ty,
+      lh: o.lh == null ? 1.6 : +o.lh,
+      size: o.sz == null ? 100 : +o.sz,
+      autoSize: o.au !== 0,
+      decos: typeof o.d === 'string' ? unpackDecoList(o.d) : base.decos,
+      photo: null,
+      voice: null,
+      fx: o.fx !== 0,
+      bgm: !!o.bgm,
+      volume: o.vol == null ? 65 : +o.vol,
+    };
+  }
+
+  async function encodeCompactShareState(s) {
+    if (typeof CompressionStream === 'undefined') return null;
+    try {
+      const json = JSON.stringify(buildQrSlim(s));
+      const bytes = new TextEncoder().encode(json);
+      const cs = new CompressionStream('deflate-raw');
+      const stream = new Blob([bytes]).stream().pipeThrough(cs);
+      const buf = await new Response(stream).arrayBuffer();
+      return 'q' + b64urlEncode(new Uint8Array(buf));
+    } catch (e) {
+      return null;
+    }
+  }
+
   async function encodeShareState(s) {
+    const compact = await encodeCompactShareState(s);
+    if (compact) return compact;
+    // 압축을 쓸 수 없는 브라우저는 기존 형식(z/j)으로
     const slim = {
       v: 1,
       p: s.preset,
@@ -716,7 +822,7 @@
     const kind = code[0];
     const bytes = b64urlDecode(code.slice(1));
     let json;
-    if (kind === 'z') {
+    if (kind === 'z' || kind === 'q') {
       if (typeof DecompressionStream === 'undefined') throw new Error('decompress unsupported');
       const ds = new DecompressionStream('deflate-raw');
       const stream = new Blob([bytes]).stream().pipeThrough(ds);
@@ -726,6 +832,7 @@
       json = new TextDecoder().decode(bytes);
     }
     const o = JSON.parse(json);
+    if (kind === 'q') return decodePackedShare(o);
     const base = makeDefaultState(o.p && window.PRESET_MAP[o.p] ? o.p : window.PRESETS[0].id);
     return {
       ...base,
@@ -816,6 +923,232 @@
         ? '링크를 복사했어요! 카카오톡에 붙여넣어 새해 인사를 보내 보세요.'
         : '이 브라우저에서는 자동 공유가 어려워요. 주소창의 링크를 복사해 카카오톡으로 보내 주세요.'
     );
+  }
+
+  /* ---------------- QR 코드 ---------------- */
+  const QR_MAX_VERSION = 20; // 97×97칸: 화면에 띄웠을 때 휴대폰 카메라로 읽기 좋은 상한
+  const QR_QUIET = 4; // 사방 조용한 흰 여백(모듈 4칸)
+  let qrInfo = null;
+  let busyQr = false;
+
+  function buildQrModel(text) {
+    const lib = window.qrcode;
+    if (typeof lib !== 'function') return null;
+    try {
+      if (lib.stringToBytesFuncs && lib.stringToBytesFuncs['UTF-8']) lib.stringToBytes = lib.stringToBytesFuncs['UTF-8'];
+    } catch (e) {
+      /* 무시 */
+    }
+    const attempt = (level) => {
+      try {
+        const qr = lib(0, level); // 버전 자동 선택
+        qr.addData(text, 'Byte');
+        qr.make();
+        const modules = qr.getModuleCount();
+        return { qr, modules, version: (modules - 17) / 4, level };
+      } catch (e) {
+        return null; // 버전 40에도 안 들어가는 경우
+      }
+    };
+    const m = attempt('M');
+    const l = attempt('L');
+    if (m && l) return m.version <= l.version ? m : l; // 같은 버전이면 M, 더 낮은 버전이 나오면 L
+    return l || m;
+  }
+
+  function drawQrMatrix(ctx, model, left, top, cell) {
+    const n = model.modules;
+    ctx.fillStyle = '#000000';
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (model.qr.isDark(r, c)) ctx.fillRect(left + (c + QR_QUIET) * cell, top + (r + QR_QUIET) * cell, cell, cell);
+      }
+    }
+  }
+
+  function drawQrToCanvas(canvas, model, minPx) {
+    const total = model.modules + QR_QUIET * 2;
+    let cell = Math.floor((minPx || 900) / total);
+    if (cell < 3) cell = 3;
+    const size = cell * total;
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+    drawQrMatrix(ctx, model, 0, 0, cell);
+    return { cell, size, total };
+  }
+
+  async function openQrModal() {
+    if (mode !== 'edit' || !el.qrModal) return;
+    el.qrModal.hidden = false;
+    if (el.btnQr) el.btnQr.setAttribute('aria-expanded', 'true');
+    const hasMedia = !!((state.photo && state.photo.src) || (state.voice && state.voice.src));
+    el.qrMediaNote.hidden = !hasMedia;
+    el.qrMeta.textContent = '';
+    el.qrCanvas.hidden = true;
+    el.qrTooLong.hidden = true;
+    el.qrFrame.classList.remove('is-too-long');
+    el.qrFrame.classList.remove('is-dense');
+    el.btnQrSave.disabled = true;
+    let url = '';
+    try {
+      url = await buildShareUrl();
+      const model = buildQrModel(url);
+      const tooLong = !model || model.version > QR_MAX_VERSION;
+      qrInfo = {
+        url,
+        urlLength: url.length,
+        codeLength: url.slice(url.indexOf('#card=') + 6).length,
+        version: model ? model.version : 0,
+        level: model ? model.level : '',
+        modules: model ? model.modules : 0,
+        canvasSize: 0,
+        cell: 0,
+        quiet: QR_QUIET,
+        tooLong,
+        maxVersion: QR_MAX_VERSION,
+      };
+      el.qrFrame.classList.toggle('is-dense', !tooLong && model.version >= 16);
+      if (!tooLong) {
+        const drawn = drawQrToCanvas(el.qrCanvas, model, 920);
+        qrInfo.canvasSize = drawn.size;
+        qrInfo.cell = drawn.cell;
+        el.qrCanvas.hidden = false;
+        el.qrTooLong.hidden = true;
+        el.qrFrame.classList.remove('is-too-long');
+        el.btnQrSave.disabled = false;
+        el.qrMeta.textContent = `QR 버전 ${model.version} · ${model.modules}×${model.modules}칸 · 링크 ${url.length}자`;
+      } else {
+        el.qrCanvas.hidden = true;
+        el.qrTooLong.hidden = false;
+        el.qrFrame.classList.add('is-too-long');
+        el.btnQrSave.disabled = true;
+        el.qrMeta.textContent = `링크 ${url.length}자 · QR로는 담기 어려운 길이예요`;
+      }
+      if (window.NYApp) {
+        window.NYApp._lastQrInfo = qrInfo;
+        window.NYApp._lastQrUrl = url;
+      }
+    } catch (e) {
+      qrInfo = null;
+      el.qrMeta.textContent = '';
+      el.qrCanvas.hidden = true;
+      el.qrTooLong.hidden = false;
+      el.qrFrame.classList.add('is-too-long');
+      el.btnQrSave.disabled = true;
+    }
+  }
+
+  function closeQrModal() {
+    if (!el.qrModal || el.qrModal.hidden) return;
+    el.qrModal.hidden = true;
+    if (el.btnQr) {
+      el.btnQr.setAttribute('aria-expanded', 'false');
+      try {
+        el.btnQr.focus({ preventScroll: true });
+      } catch (e) {
+        /* 무시 */
+      }
+    }
+  }
+
+  function wrapCanvasLines(ctx, text, maxWidth) {
+    const lines = [];
+    let line = '';
+    for (const ch of String(text == null ? '' : text)) {
+      if (ch === '\n') {
+        lines.push(line);
+        line = '';
+        continue;
+      }
+      const test = line + ch;
+      if (line && ctx.measureText(test).width > maxWidth) {
+        lines.push(line);
+        line = ch;
+      } else {
+        line = test;
+      }
+    }
+    if (line || !lines.length) lines.push(line);
+    return lines;
+  }
+
+  async function saveQrPng() {
+    if (busyQr) return;
+    if (!qrInfo || qrInfo.tooLong) {
+      toast("QR 코드에 담기에는 내용이 너무 길어요. 메시지를 조금 줄이거나 '공유 링크 복사'를 이용해 주세요.");
+      return;
+    }
+    const model = buildQrModel(qrInfo.url);
+    if (!model) {
+      toast('QR 이미지를 만들지 못했어요. 잠시 후 다시 시도해 주세요.');
+      return;
+    }
+    busyQr = true;
+    try {
+      const W = 960;
+      const PAD = 70;
+      const font = "'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif";
+      const total = model.modules + QR_QUIET * 2;
+      const cell = Math.max(4, Math.floor(740 / total));
+      const qrSize = cell * total;
+      const measure = document.createElement('canvas').getContext('2d');
+      measure.font = `800 46px ${font}`;
+      const titleLines = wrapCanvasLines(measure, state.title || '반짝이는 새해 팝업 연하장', W - PAD * 2).slice(0, 2);
+      const subParts = [];
+      if (state.recipient) subParts.push('To. ' + state.recipient);
+      if (state.sender) subParts.push('From. ' + state.sender);
+      const subText = subParts.join('   ·   ');
+      const top = 74;
+      const titleLineH = 58;
+      const titleH = titleLines.length * titleLineH;
+      const subH = subText ? 44 : 0;
+      const qrTop = top + 26 + titleH + subH + 26;
+      const footTop = qrTop + qrSize + 52;
+      const H = footTop + 26 + PAD;
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      // 브랜드
+      ctx.fillStyle = '#b08a4e';
+      ctx.font = `700 19px ${font}`;
+      ctx.fillText('2027 NEW YEAR POP-UP CARD', W / 2, top);
+      // 제목
+      ctx.fillStyle = '#3a2a22';
+      ctx.font = `800 46px ${font}`;
+      titleLines.forEach((ln, i) => ctx.fillText(ln, W / 2, top + 26 + 42 + i * titleLineH));
+      // 받는·보내는 사람
+      if (subText) {
+        ctx.fillStyle = '#7a6650';
+        ctx.font = `600 24px ${font}`;
+        ctx.fillText(subText, W / 2, top + 26 + titleH + 30);
+      }
+      // QR (흰 여백 4모듈 포함)
+      const qrLeft = Math.round((W - qrSize) / 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(qrLeft, qrTop, qrSize, qrSize);
+      drawQrMatrix(ctx, model, qrLeft, qrTop, cell);
+      // 안내
+      ctx.fillStyle = '#5e4e3f';
+      ctx.font = `600 23px ${font}`;
+      ctx.fillText('휴대폰 카메라로 스캔하면 내 카드가 바로 열려요!', W / 2, footTop + 6);
+      const blob = await new Promise((resolve, reject) => {
+        c.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/png');
+      });
+      downloadBlob(blob, '2027_새해팝업연하장_QR.png');
+      toast('QR 코드 이미지를 저장했어요! 휴대폰 카메라로 스캔해 보세요.');
+    } catch (e) {
+      toast('QR 이미지 저장에 실패했어요. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      busyQr = false;
+    }
   }
 
   /* ---------------- PNG 저장 ---------------- */
@@ -1570,6 +1903,29 @@
     el.btnLink.addEventListener('click', copyShareLink);
     el.btnShare.addEventListener('click', kakaoShare);
 
+    // QR 코드
+    el.btnQr.addEventListener('click', openQrModal);
+    el.btnQrSave.addEventListener('click', saveQrPng);
+    el.btnQrCopy.addEventListener('click', async () => {
+      const url = qrInfo && qrInfo.url ? qrInfo.url : await buildShareUrl();
+      const ok = await copyText(url);
+      if (ok) {
+        window.NYApp._lastShareUrl = url;
+        toast(
+          state.photo || state.voice
+            ? 'QR에 담긴 링크를 복사했어요! (사진·음성은 링크에 담기지 않아요)'
+            : 'QR에 담긴 링크를 복사했어요! 카카오톡에 붙여넣어 보내 보세요.'
+        );
+      } else {
+        toast('복사 권한이 없어 링크를 열 수 없어요. 브라우저 주소창에서 직접 복사해 주세요.');
+      }
+    });
+    el.btnQrClose.addEventListener('click', closeQrModal);
+    el.btnQrCloseX.addEventListener('click', closeQrModal);
+    el.qrModal.addEventListener('click', (e) => {
+      if (e.target === el.qrModal) closeQrModal();
+    });
+
     // 개인정보 / 저장 삭제
     el.btnPrivacy.addEventListener('click', () => {
       el.modal.hidden = false;
@@ -1581,7 +1937,10 @@
       if (e.target === el.modal) el.modal.hidden = true;
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !el.modal.hidden) el.modal.hidden = true;
+      if (e.key === 'Escape') {
+        if (!el.qrModal.hidden) closeQrModal();
+        else if (!el.modal.hidden) el.modal.hidden = true;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key === 'z' && mode === 'edit' && document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
         return;
       }
@@ -1670,7 +2029,12 @@
       getRawState: () => state,
       getMode: () => mode,
       getShareUrl: () => buildShareUrl(),
+      getQrInfo: () => qrInfo,
+      openQr: openQrModal,
+      closeQr: closeQrModal,
       _lastShareUrl: null,
+      _lastQrInfo: null,
+      _lastQrUrl: null,
       replay: replayUnfold,
     };
   }

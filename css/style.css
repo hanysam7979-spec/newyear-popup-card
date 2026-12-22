@@ -902,6 +902,7 @@ body.receiver .stage.is-closed .card-persp { width: min(42%, 520px); bottom: 11%
   max-width: min(86vw, 560px);
   text-align: center;
   line-height: 1.45;
+  z-index: 400;
 }
 .toast.is-show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -941,6 +942,119 @@ body.receiver .stage.is-closed .card-persp { width: min(42%, 520px); bottom: 11%
   cursor: pointer;
 }
 .modal-card button:hover { background: #5a3e35; }
+
+/* ---------- QR 코드 모달 ---------- */
+.modal-card.qr-card {
+  position: relative;
+  width: min(400px, 100%);
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+  padding: 20px 22px 18px;
+  text-align: center;
+}
+.qr-card h3 { margin: 0 0 12px; padding: 0 22px; font-size: 18px; }
+.modal-card .qr-close-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #9a8a76;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.modal-card .qr-close-x:hover { background: #f2e4cd; color: #43302a; }
+.qr-frame {
+  width: min(320px, 100%);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  padding: 10px;
+  background: #ffffff;
+  border: 1px solid #eadcc4;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(120, 88, 42, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+.qr-frame.is-too-long { aspect-ratio: auto; min-height: 150px; }
+.qr-frame.is-dense { width: min(356px, 100%); }
+#qrCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  border-radius: 4px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+#qrCanvas[hidden] { display: none; }
+.qr-too-long {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #7a4a2a;
+  word-break: keep-all;
+}
+.qr-too-long[hidden] { display: none; }
+.qr-too-long strong { font-size: 13px; color: #8c3030; }
+.qr-how {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  font-weight: 600;
+  color: #4c3b2e;
+  word-break: keep-all;
+}
+.qr-note {
+  margin: 9px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff4dd;
+  border: 1px solid #f0dcb4;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #7d5622;
+  word-break: keep-all;
+}
+.qr-note[hidden] { display: none; }
+.qr-meta { margin: 7px 0 0; font-size: 10px; color: #a0917e; letter-spacing: 0.01em; }
+.qr-actions { display: flex; gap: 7px; margin-top: 12px; }
+.modal-card .qr-btn {
+  flex: 1 1 0;
+  width: auto;
+  margin: 0;
+  padding: 11px 6px;
+  border: 1px solid #eadcc4;
+  border-radius: 11px;
+  background: #f8f0e2;
+  color: #5a4636;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.modal-card .qr-btn:hover { background: #f2e4cd; }
+.modal-card .qr-btn.primary {
+  flex: 1.35 1 0;
+  border-color: transparent;
+  background: linear-gradient(135deg, #4a2c26, #8c3030);
+  color: #ffeccb;
+  box-shadow: 0 3px 9px rgba(80, 30, 25, 0.22);
+}
+.modal-card .qr-btn.primary:hover { background: linear-gradient(135deg, #5a3832, #9c3838); }
+.modal-card .qr-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.modal-card .qr-btn.primary:disabled { background: #c7b8a5; color: #fffaf0; box-shadow: none; opacity: 1; }
 
 /* ---------- 반응형 ---------- */
 @media (max-width: 1360px) {
@@ -999,7 +1113,7 @@ body.receiver .stage.is-closed .card-persp { width: min(42%, 520px); bottom: 11%
   .share-title strong { font-size: 12.5px; }
   .share-title span { display: block; font-size: 9.5px; }
   .share-btns { margin-left: 0; width: 100%; justify-content: stretch; }
-  .share-btn { flex: 1 1 42%; text-align: center; padding: 9px 6px; font-size: 11.5px; }
+  .share-btn { flex: 1 1 calc(33.333% - 5px); min-width: 0; text-align: center; padding: 9px 4px; font-size: 11px; letter-spacing: -0.02em; }
   .editor { order: 2; border-radius: 18px; }
   .editor-head { padding: 13px 16px 6px; }
   .tab-body { max-height: 58vh; overflow-y: auto; }
@@ -1014,6 +1128,14 @@ body.receiver .stage.is-closed .card-persp { width: min(42%, 520px); bottom: 11%
   body.receiver .stage.is-closed .card-persp { width: 76%; bottom: 12%; }
   .open-cta { bottom: 4%; padding: 10px 22px; font-size: 14px; }
   .toast { bottom: 20px; font-size: 12px; }
+  .modal { padding: 12px; }
+  .modal-card.qr-card { padding: 16px 14px 14px; max-height: calc(100vh - 24px); }
+  .qr-card h3 { font-size: 16px; margin-bottom: 10px; }
+  .qr-frame { width: min(300px, 100%); padding: 8px; }
+  .qr-frame.is-dense { width: min(332px, 100%); }
+  .qr-how { font-size: 12px; margin-top: 10px; }
+  .qr-note { font-size: 11px; }
+  .modal-card .qr-btn { font-size: 12px; padding: 10px 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

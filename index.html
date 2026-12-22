@@ -259,11 +259,12 @@
       <div class="share-bar">
         <div class="share-title">
           <strong>마음을 전해 보세요</strong>
-          <span>이미지·동영상·링크로 새해 인사를 보낼 수 있어요 (링크에 사진·음성은 빠짐)</span>
+          <span>이미지·동영상·QR 코드·링크로 새해 인사를 보낼 수 있어요 (링크·QR에 사진·음성은 빠짐)</span>
         </div>
         <div class="share-btns">
           <button id="btnPng" class="share-btn" type="button">이미지 저장 (PNG)</button>
           <button id="btnVideo" class="share-btn" type="button">동영상 저장</button>
+          <button id="btnQr" class="share-btn" type="button" aria-haspopup="dialog" aria-controls="qrModal" aria-expanded="false">QR 코드</button>
           <button id="btnLink" class="share-btn accent" type="button">공유 링크 복사</button>
           <button id="btnShare" class="share-btn" type="button">카카오톡 공유</button>
         </div>
@@ -289,12 +290,37 @@
         <li>작성 중인 카드는 이 기기의 브라우저 저장소(localStorage)에 자동 저장되며, 아래 <b>기기 저장 내용 삭제</b>로 언제든 지울 수 있어요.</li>
         <li>사진과 음성은 공유 링크에 담기지 않고 이 기기에만 남아요.</li>
         <li>공유 링크에는 디자인·문구·장식 구성만 압축되어 주소 뒤 # 부분에 담겨요.</li>
+        <li>QR 코드도 같은 주소를 이 브라우저 안에서 직접 그려요. 외부 QR 서비스나 서버로 카드 내용을 보내지 않아요.</li>
         <li>녹음한 음성은 브라우저 안에서만 재생되며 어디에도 올라가지 않아요.</li>
       </ul>
       <button id="btnModalClose" type="button">확인했어요</button>
     </div>
   </div>
 
+  <!-- QR 코드 모달 -->
+  <div class="modal qr-modal" id="qrModal" hidden role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <div class="modal-card qr-card" id="qrCard">
+      <button class="qr-close-x" id="btnQrCloseX" type="button" aria-label="QR 코드 창 닫기">✕</button>
+      <h3 id="qrTitle">QR 코드로 마음을 전해 보세요</h3>
+      <div class="qr-frame" id="qrFrame">
+        <canvas id="qrCanvas" width="0" height="0" role="img" aria-label="내 연하장 QR 코드"></canvas>
+        <div class="qr-too-long" id="qrTooLong" hidden>
+          <strong>QR 코드에 담기에는 내용이 너무 길어요</strong>
+          <span>메시지를 조금 줄이거나 <b>공유 링크 복사</b>로 보내 주세요.</span>
+        </div>
+      </div>
+      <p class="qr-how" id="qrHow">휴대폰 카메라로 스캔하면 내 카드가 바로 열려요!<br />열린 화면에서 부모님께 카톡이나 링크로 보내 보세요.</p>
+      <p class="qr-note" id="qrMediaNote" hidden>사진·목소리는 QR에 담기지 않아요. 함께 보내려면 '동영상 저장'을 이용해 주세요.</p>
+      <p class="qr-meta" id="qrMeta"></p>
+      <div class="qr-actions">
+        <button id="btnQrSave" class="qr-btn primary" type="button">QR 이미지 저장</button>
+        <button id="btnQrCopy" class="qr-btn" type="button">링크 복사</button>
+        <button id="btnQrClose" class="qr-btn" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/vendor/qrcode.js"></script>
   <script src="js/decorations.js"></script>
   <script src="js/scenes.js"></script>
   <script src="js/renderer.js"></script>
