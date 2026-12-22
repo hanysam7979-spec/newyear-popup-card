@@ -338,7 +338,7 @@
     if (state.photo) {
       const frameIdx = state.decos.findIndex((d) => d.k === 'frame');
       if (frameIdx >= 0) state.decos[frameIdx].k = 'photo';
-      else state.decos.push({ id: newDecoId(), k: 'photo', x: 50, y: 44, s: 1.5 });
+      else state.decos.push({ id: newDecoId(), k: 'photo', x: 50, y: 60, s: 1.35 });
     }
     selectedId = null;
     renderAll();
@@ -1025,7 +1025,7 @@
       if (idx < 0) {
         const frameIdx = state.decos.findIndex((d) => d.k === 'frame');
         if (frameIdx >= 0) state.decos[frameIdx].k = 'photo';
-        else state.decos.push({ id: newDecoId(), k: 'photo', x: 50, y: 44, s: 1.5 });
+        else state.decos.push({ id: newDecoId(), k: 'photo', x: 50, y: 60, s: 1.35 });
       }
     } else if (idx >= 0) {
       state.decos.splice(idx, 1);

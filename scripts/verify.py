@@ -6,8 +6,42 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.environ.get("BASE_URL", "http://127.0.0.1:8787/")
 OUT = os.environ.get("OUT_DIR", "/workspace/tmp/nycheck")
 FINAL = os.environ.get("FINAL") == "1"
-FIX = "/workspace/tmp/nycheck"
+FIX = os.environ.get("FIX_DIR", "/workspace/tmp/nycheck")
+FINAL = os.environ.get("FINAL") == "1"
+os.makedirs(FIX, exist_ok=True)
 os.makedirs(OUT, exist_ok=True)
+
+
+def ensure_fixtures():
+    """테스트용 세로 사진과 짧은 음성 파일이 없으면 만든다."""
+    photo = os.path.join(FIX, "test_photo.jpg")
+    voice = os.path.join(FIX, "test_voice.wav")
+    if not os.path.exists(photo):
+        from PIL import Image, ImageDraw
+        im = Image.new("RGB", (600, 800), (120, 180, 220))
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, 520, 600, 800], fill=(90, 150, 90))
+        d.ellipse([200, 90, 400, 330], fill=(245, 205, 170))
+        d.ellipse([250, 180, 280, 210], fill=(40, 40, 40))
+        d.ellipse([320, 180, 350, 210], fill=(40, 40, 40))
+        d.arc([250, 230, 350, 300], 20, 160, fill=(150, 60, 60), width=8)
+        d.rectangle([150, 330, 450, 560], fill=(200, 80, 80))
+        im.save(photo, quality=90)
+    if not os.path.exists(voice):
+        import wave, struct, math
+        sr = 22050
+        with wave.open(voice, "w") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(sr)
+            frames = []
+            for i in range(int(sr * 1.2)):
+                v = int(8000 * math.sin(2 * math.pi * 660 * i / sr) * math.exp(-i / sr * 1.5))
+                frames.append(struct.pack("<h", v))
+            w.writeframes(b"".join(frames))
+
+
+ensure_fixtures()
 
 PASS, FAIL = [], []
 
