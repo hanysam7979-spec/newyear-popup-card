@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>반짝이는 새해 팝업 연하장 · 2027 NEW YEAR POP-UP CARD</title>
+  <meta name="description" content="2027 정미년, 양의 해. 마음을 접어 펼치면 반짝이는 새해가 열려요. 나만의 입체 팝업 연하장을 만들고 이미지·영상·링크로 마음을 전해 보세요." />
+  <meta name="theme-color" content="#FAF7F2" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FAF7F2'/%3E%3Ccircle cx='32' cy='28' r='14' fill='%23F3C25A'/%3E%3Cpath d='M10 46L23 34L32 42L42 32L54 46Z' fill='%23C5303A'/%3E%3Cpath d='M14 50h36' stroke='%23C99A3E' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="topstrip">
+    <span>2027 NEW YEAR POP-UP CARD</span><i>✦</i><span>정미년 · 양의 해</span><i>✦</i><span>반짝이는 새해 팝업 연하장</span>
+  </div>
+
+  <header class="hero">
+    <div class="hero-brand">
+      <div class="emblem" aria-hidden="true">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="emb1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FFE8A8"/><stop offset="0.55" stop-color="#F3BE4E"/><stop offset="1" stop-color="#E07B3C"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="29" fill="#FFF9EC" stroke="#E3C88E" stroke-width="1.6"/>
+          <g stroke="#E3AC45" stroke-width="2" stroke-linecap="round">
+            <path d="M32 9v4M46 14l-2.6 3M52 28h-4M18 14l2.6 3M12 28h4"/>
+          </g>
+          <circle cx="32" cy="30" r="13" fill="url(#emb1)"/>
+          <circle cx="32" cy="30" r="13" fill="none" stroke="#FFF3CC" stroke-width="1.2" opacity=".8"/>
+          <path d="M10 49 L22 37 L31 45 L41 35 L54 49 Z" fill="#B5423B"/>
+          <path d="M10 49 L22 37 L31 45 L41 35 L54 49" fill="none" stroke="#F3C25A" stroke-width="1.4" opacity=".85"/>
+          <path d="M14 54 q18 5 36 0" fill="none" stroke="#C99A3E" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <span class="eb-title">반짝이는 새해</span>
+        <span class="eb-sub">2027 NEW YEAR</span>
+      </div>
+    </div>
+    <div class="hero-title">
+      <h1><span class="gold">반짝이는</span> 새해 팝업 연하장</h1>
+      <p>한 장의 카드에 담은 새해 인사 — 마음을 눌러 펼쳐 보세요</p>
+    </div>
+    <div class="hero-right">
+      <span class="year-pill">2027</span>
+      <span class="year-sub">정미년<br />양의 해</span>
+    </div>
+  </header>
+
+  <!-- 받는 사람(수신자) 모드 상단 바 -->
+  <div class="receiver-bar" id="receiverBar" hidden>
+    <div class="rb-brand">
+      <div class="rb-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="29" fill="#FFF9EC" stroke="#E3C88E" stroke-width="1.6"/>
+          <circle cx="32" cy="28" r="13" fill="#F3BE4E"/>
+          <path d="M10 48 L22 37 L31 45 L41 35 L54 48 Z" fill="#B5423B"/>
+        </svg>
+      </div>
+      <div>
+        <span class="rb-eyebrow">2027 NEW YEAR POP-UP CARD</span>
+        <strong id="rbTitle">반짝이는 새해 팝업 연하장</strong>
+      </div>
+    </div>
+    <div class="rb-actions">
+      <button id="btnRecvSound" class="pill-btn" aria-pressed="false" type="button">소리 켜기</button>
+      <button id="btnExitReceiver" class="pill-btn" type="button">← 편집으로 돌아가기</button>
+      <button id="btnStartMine" class="pill-btn gold" type="button">나도 카드 만들기</button>
+    </div>
+  </div>
+
+  <main class="layout">
+    <!-- 왼쪽: 편집 패널 -->
+    <aside class="editor" id="editor" aria-label="연하장 편집">
+      <div class="editor-head">
+        <h2>나만의 연하장 만들기</h2>
+        <span class="autosave" id="autosave">기기에 자동 저장</span>
+      </div>
+      <div class="tabs" role="tablist" aria-label="편집 항목">
+        <button class="tab is-on" data-tab="design" role="tab" aria-selected="true" type="button">디자인</button>
+        <button class="tab" data-tab="message" role="tab" aria-selected="false" type="button">메시지</button>
+        <button class="tab" data-tab="deco" role="tab" aria-selected="false" type="button">장식</button>
+        <button class="tab" data-tab="media" role="tab" aria-selected="false" type="button">미디어</button>
+      </div>
+      <div class="tab-body" id="tabBody">
+        <!-- 디자인 -->
+        <section class="panel is-on" id="panel-design" data-panel="design" role="tabpanel">
+          <h3 class="panel-h">카드 디자인 <span class="hint">16가지 새해 풍경</span></h3>
+          <div class="chips" id="catChips"></div>
+          <div class="preset-grid" id="presetGrid"></div>
+        </section>
+
+        <!-- 메시지 -->
+        <section class="panel" id="panel-message" data-panel="message" role="tabpanel">
+          <h3 class="panel-h">새해 인사 문구</h3>
+          <div class="field">
+            <label for="inRecipient">받는 사람</label>
+            <input type="text" id="inRecipient" maxlength="26" placeholder="예) 소중한 분께" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="inSender">보내는 사람</label>
+            <input type="text" id="inSender" maxlength="26" placeholder="예) 하니쌤" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="inTitle">카드 제목</label>
+            <input type="text" id="inTitle" maxlength="44" placeholder="예) 새해 복 많이 받으세요" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="inMessage">메시지 <span class="count" id="msgCount">0 / 240</span></label>
+            <textarea id="inMessage" maxlength="240" rows="4" placeholder="따뜻한 새해 인사를 적어 보세요"></textarea>
+          </div>
+          <div class="quick-row" id="quickRow">
+            <span>추천 문구</span>
+            <button class="quick-btn" data-quick="warm" type="button">따뜻한 인사</button>
+            <button class="quick-btn" data-quick="class" type="button">우리 반</button>
+            <button class="quick-btn" data-quick="teacher" type="button">선생님께</button>
+            <button class="quick-btn" data-quick="family" type="button">가족·친척</button>
+          </div>
+          <div class="type-controls">
+            <div class="tc-row">
+              <span>글씨 크기</span>
+              <label class="mini-check"><input type="checkbox" id="chkAutoSize" checked /> 자동</label>
+            </div>
+            <input type="range" id="rngSize" min="70" max="150" step="5" value="100" disabled aria-label="글씨 크기" />
+            <div class="tc-row"><span>줄 간격</span><span class="tc-val" id="valLh">1.6</span></div>
+            <input type="range" id="rngLh" min="1.2" max="2.2" step="0.05" value="1.6" aria-label="줄 간격" />
+            <div class="tc-row"><span>좌우 위치</span><span class="tc-val" id="valX">50%</span></div>
+            <input type="range" id="rngX" min="20" max="80" step="1" value="50" aria-label="좌우 위치" />
+            <div class="tc-row"><span>상하 위치</span><span class="tc-val" id="valY">24%</span></div>
+            <input type="range" id="rngY" min="6" max="74" step="1" value="24" aria-label="상하 위치" />
+            <button class="btn-line" id="btnResetType" type="button">글씨 설정 초기화</button>
+          </div>
+        </section>
+
+        <!-- 장식 -->
+        <section class="panel" id="panel-deco" data-panel="deco" role="tabpanel">
+          <h3 class="panel-h">장식 고르기 <span class="hint">눌러서 카드에 추가</span></h3>
+          <div class="deco-grid" id="decoGrid"></div>
+          <div class="selected-editor">
+            <h4>선택한 장식 편집 <span>무대에서 끌어 옮길 수 있어요</span></h4>
+            <select class="sel" id="selDeco" aria-label="편집할 장식 선택">
+              <option value="">장식 선택</option>
+            </select>
+            <div class="sel-controls" id="selControls">
+              <div class="tc-row" style="display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: #6f5d49; margin: 10px 0 3px;">
+                <span>크기</span><span class="tc-val" id="valDecoSize">100%</span>
+              </div>
+              <input type="range" id="rngDecoSize" min="40" max="220" step="5" value="100" aria-label="장식 크기" />
+              <div class="tc-row" style="display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: #6f5d49; margin: 8px 0 3px;">
+                <span>좌우 위치</span><span class="tc-val" id="valDecoX">50%</span>
+              </div>
+              <input type="range" id="rngDecoX" min="4" max="96" step="1" value="50" aria-label="장식 좌우 위치" />
+              <div class="tc-row" style="display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: #6f5d49; margin: 8px 0 3px;">
+                <span>상하 위치</span><span class="tc-val" id="valDecoY">50%</span>
+              </div>
+              <input type="range" id="rngDecoY" min="4" max="96" step="1" value="50" aria-label="장식 상하 위치" />
+              <div class="deco-row-btns">
+                <button class="btn-line" id="btnDecoBack" type="button">뒤로 보내기</button>
+                <button class="btn-line" id="btnDecoFront" type="button">앞으로 오기</button>
+                <button class="btn-line danger" id="btnDecoDelete" type="button">삭제</button>
+              </div>
+            </div>
+            <p class="sel-empty" id="selEmpty">장식을 클릭하거나 무대 위 장식을 눌러 선택해 보세요.</p>
+          </div>
+        </section>
+
+        <!-- 미디어 -->
+        <section class="panel" id="panel-media" data-panel="media" role="tabpanel">
+          <h3 class="panel-h">사진 <span class="hint">카드 액자에 쏙 들어가요</span></h3>
+          <div class="media-box">
+            <input type="file" id="inPhoto" accept="image/*" hidden />
+            <button class="btn-line solid" id="btnAddPhoto" type="button">사진 추가</button>
+            <div id="photoControls" hidden>
+              <div class="photo-preview"><img id="photoPreview" alt="선택한 사진 미리보기" /></div>
+              <div class="tc-row" style="display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: #6f5d49; margin: 10px 0 3px;">
+                <span>사진 상하 위치 (머리 잘림 방지)</span><span class="tc-val" id="valPhotoPos">50%</span>
+              </div>
+              <input type="range" id="rngPhotoPos" min="0" max="100" step="1" value="50" aria-label="사진 상하 위치" />
+              <button class="btn-line" id="btnPhotoFit" type="button">전체 사진 맞춤</button>
+              <button class="btn-line danger" id="btnRemovePhoto" type="button">사진 삭제</button>
+            </div>
+            <p class="media-note">사진은 이 브라우저(기기)에만 보관되며, 공유 링크에는 담기지 않아요.</p>
+          </div>
+          <h3 class="panel-h">음성 메시지 <span class="hint">최대 30초</span></h3>
+          <div class="media-box">
+            <button class="btn-line solid" id="btnRec" type="button">● 녹음 시작</button>
+            <div class="voice-info"><span class="rec-dot is-off" id="recDot"></span><span id="recTime">0:00 / 0:30</span></div>
+            <input type="file" id="inAudio" accept="audio/*" hidden />
+            <button class="btn-line" id="btnAddAudio" type="button">음성 파일 추가</button>
+            <div class="audio-row" id="voiceControls" hidden>
+              <div class="row">
+                <button class="btn-line" id="btnVoicePlay" type="button" style="margin: 0; flex: 1;">▶ 들어 보기</button>
+                <button class="btn-line danger" id="btnRemoveVoice" type="button" style="margin: 0; flex: 1;">음성 삭제</button>
+              </div>
+              <div class="row">
+                <label for="rngVoiceVol">볼륨</label>
+                <input type="range" id="rngVoiceVol" min="0" max="100" step="1" value="80" aria-label="음성 볼륨" />
+                <span class="tc-val" id="valVoiceVol" style="font-size: 11px; color: #9a8a76; width: 34px; text-align: right;">80%</span>
+              </div>
+            </div>
+            <p class="media-note" id="recHint">녹음 버튼을 누르면 마이크 권한을 물어봐요. 허용해 주세요.</p>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- 오른쪽: 미리보기 & 저장 -->
+    <section class="preview-col">
+      <div class="preview-head">
+        <span class="live"><i></i>LIVE PREVIEW</span>
+        <div class="stage-actions">
+          <label class="fx-toggle" title="꽃잎·금가루 날리기"><input type="checkbox" id="chkFx" checked /> 꽃잎·금가루</label>
+          <span class="vol-wrap" title="배경음악 볼륨">
+            <button id="btnSound" class="pill-btn" aria-pressed="false" type="button">소리 켜기</button>
+            <input type="range" id="rngVolume" min="0" max="100" step="1" value="65" aria-label="배경음악 볼륨" />
+          </span>
+          <button id="btnNewCard" class="pill-btn" type="button">새 카드</button>
+          <button id="btnReplay" class="pill-btn gold" type="button">▶ 다시 펼쳐 보기</button>
+          <button id="btnReceiver" class="pill-btn" type="button">받는 사람 화면</button>
+        </div>
+      </div>
+
+      <div class="stage" id="stage" aria-label="연하장 미리보기 무대">
+        <div class="scene-bg" id="sceneBg" aria-hidden="true"></div>
+        <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
+        <div class="stage-inner" id="stageInner">
+          <div class="card-text" id="cardText">
+            <div class="to-line">To. <span id="txtRecipient"></span></div>
+            <h2 class="card-title" id="txtTitle"></h2>
+            <div class="title-orn" aria-hidden="true"><i></i><b>✦</b><i></i></div>
+            <p class="card-msg" id="txtMessage"></p>
+            <div class="from-line">From. <span id="txtSender"></span></div>
+          </div>
+          <div class="card-persp" id="cardPersp">
+            <div class="card-rig" id="cardRig">
+              <div class="card-base" id="cardBase">
+                <div class="base-frame"></div>
+                <div class="deco-layer" id="decoLayer"></div>
+              </div>
+              <div class="card-cover" id="cardCover">
+                <div class="cover-frame"></div>
+                <div class="cover-top">2027 NEW YEAR POP-UP CARD</div>
+                <div class="cover-emblem"><span>2027</span></div>
+                <div class="cover-year">정미년 · 양의 해</div>
+                <div class="cover-to">To. <span id="covRecipient"></span></div>
+                <div class="cover-title" id="covTitle"></div>
+                <div class="cover-seal">福</div>
+                <div class="cover-hint">✦ 새해 인사를 전합니다 ✦</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="open-cta" id="openCta" type="button">눌러서 열어보기</button>
+        <div class="stage-status" id="stageStatus" hidden></div>
+      </div>
+
+      <div class="share-bar">
+        <div class="share-title">
+          <strong>마음을 전해 보세요</strong>
+          <span>이미지·동영상·링크로 새해 인사를 보낼 수 있어요 (링크에 사진·음성은 빠짐)</span>
+        </div>
+        <div class="share-btns">
+          <button id="btnPng" class="share-btn" type="button">이미지 저장 (PNG)</button>
+          <button id="btnVideo" class="share-btn" type="button">동영상 저장</button>
+          <button id="btnLink" class="share-btn accent" type="button">공유 링크 복사</button>
+          <button id="btnShare" class="share-btn" type="button">카카오톡 공유</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>2027 NEW YEAR POP-UP CARD · 반짝이는 새해 팝업 연하장</span>
+    <div>
+      <button id="btnPrivacy" type="button">개인정보 안내</button>
+      <button id="btnClearStorage" type="button">기기 저장 내용 삭제</button>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 id="modalTitle">개인정보 안내</h3>
+      <p>이 연하장은 서버에 아무것도 저장·전송하지 않아요. 모든 작업은 지금 쓰는 브라우저 안에서만 이루어집니다.</p>
+      <ul>
+        <li>작성 중인 카드는 이 기기의 브라우저 저장소(localStorage)에 자동 저장되며, 아래 <b>기기 저장 내용 삭제</b>로 언제든 지울 수 있어요.</li>
+        <li>사진과 음성은 공유 링크에 담기지 않고 이 기기에만 남아요.</li>
+        <li>공유 링크에는 디자인·문구·장식 구성만 압축되어 주소 뒤 # 부분에 담겨요.</li>
+        <li>녹음한 음성은 브라우저 안에서만 재생되며 어디에도 올라가지 않아요.</li>
+      </ul>
+      <button id="btnModalClose" type="button">확인했어요</button>
+    </div>
+  </div>
+
+  <script src="js/decorations.js"></script>
+  <script src="js/scenes.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
