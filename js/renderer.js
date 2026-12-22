@@ -241,15 +241,50 @@
   }
 
   /* ---------- 장식(사진 포함) ---------- */
+  /* 바닥 그림자 + 종이 받침 탭 (팝업 장식이 종이 위에 서 있는 느낌) */
+  function drawDecoGround(ctx, x, y, w, paper, paperShade) {
+    // 부드러운 바닥 그림자
+    ctx.save();
+    ctx.translate(x, y + w * 0.015);
+    ctx.scale(1, 0.3);
+    const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, w * 0.54);
+    sg.addColorStop(0, 'rgba(46,28,10,.36)');
+    sg.addColorStop(0.55, 'rgba(46,28,10,.17)');
+    sg.addColorStop(1, 'rgba(46,28,10,0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.arc(0, 0, w * 0.54, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    // 아래쪽 종이 받침 탭
+    const tw = w * 0.3, th = w * 0.085;
+    ctx.save();
+    ctx.translate(x, y + w * 0.025);
+    const tg = ctx.createLinearGradient(0, -th, 0, th);
+    tg.addColorStop(0, paper);
+    tg.addColorStop(1, paperShade);
+    ctx.fillStyle = tg;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, tw, th, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(120,86,40,.32)';
+    ctx.lineWidth = Math.max(1, w * 0.009);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawDecoItem(ctx, item, assets, state, W, H, g, pop, time) {
     const q = pop == null ? 1 : clamp(pop, 0, 1.2);
     if (q <= 0.01) return;
     const point = g.pt(item.x / 100, item.y / 100);
-    const depth = 0.8 + 0.34 * (item.y / 100);
+    const depth = 0.9 + 0.22 * (item.y / 100);
+    const decoScale = global.DECO_SCALE || 1;
     const baseW = W * 0.67; // 근사 카드 하단 폭
-    const w = (item.s || 1) * 0.143 * baseW * depth;
+    const w = (item.s || 1) * 0.143 * decoScale * baseW * depth;
     const bounce = easeOutBack(q);
     const alpha = clamp(q * 2.2);
+    const paper = (assets.preset && assets.preset.paper) || '#FFF8EA';
+    const paperShade = (assets.preset && assets.preset.paperShade) || '#EAD6B4';
     ctx.save();
     ctx.globalAlpha = alpha;
 
@@ -259,12 +294,8 @@
       const ww = w * (0.7 + 0.3 * bounce);
       const x = point.x - ww / 2;
       const y = point.y - hh;
-      // 그림자
-      const sg = ctx.createLinearGradient(0, point.y - hh * 0.1, 0, point.y);
-      ctx.fillStyle = 'rgba(40,25,10,.24)';
-      ctx.beginPath();
-      ctx.ellipse(point.x, point.y, ww * 0.46, h * 0.07, 0, 0, Math.PI * 2);
-      ctx.fill();
+      // 받침 그림자 + 종이 받침 탭
+      drawDecoGround(ctx, point.x, point.y, ww * (0.62 + 0.38 * bounce), paper, paperShade);
       // 액자 테두리
       ctx.fillStyle = '#FFFDF8';
       rr(ctx, x, y, ww, hh, ww * 0.035);
@@ -325,11 +356,8 @@
       ctx.restore();
       return;
     }
-    // 그림자
-    ctx.fillStyle = 'rgba(50,32,14,.18)';
-    ctx.beginPath();
-    ctx.ellipse(point.x, point.y, w * 0.34, w * 0.075, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // 바닥 그림자 + 종이 받침 탭
+    drawDecoGround(ctx, point.x, point.y, w * (0.6 + 0.4 * bounce), paper, paperShade);
     // 팝업처럼 일어서는 스케일
     const sw = w * (0.62 + 0.38 * bounce);
     const sh = w * (0.18 + 0.82 * bounce);

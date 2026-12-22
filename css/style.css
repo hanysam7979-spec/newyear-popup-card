@@ -569,10 +569,37 @@ input[type='range']:disabled { opacity: 0.45; cursor: default; }
   position: absolute;
   left: calc(var(--x) * 1%);
   top: calc(var(--y) * 1%);
-  width: calc(var(--s) * var(--u, 4px) * 22);
+  width: calc(var(--s) * var(--dep, 1) * var(--u, 4px) * 22);
   aspect-ratio: 1 / 1;
   transform: translate(-50%, -100%);
   transform-style: preserve-3d;
+  pointer-events: none;
+}
+/* 팝업 장식 바닥 그림자 + 종이 받침 탭 */
+.deco::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -2%;
+  width: 88%;
+  height: 22%;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(46, 28, 10, 0.36) 0%, rgba(46, 28, 10, 0.17) 46%, rgba(46, 28, 10, 0) 74%);
+  pointer-events: none;
+}
+.deco::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 60%;
+  height: 13%;
+  min-height: 5px;
+  transform: translate(-50%, 52%);
+  border-radius: 46% 46% 50% 50% / 56% 56% 44% 44%;
+  background: linear-gradient(180deg, var(--paper, #fff8ea) 0%, var(--paper-shade, #ead6b4) 100%);
+  box-shadow: 0 1px 2px rgba(90, 58, 24, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.65);
   pointer-events: none;
 }
 .deco-inner {

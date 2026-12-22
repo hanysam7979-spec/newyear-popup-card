@@ -140,6 +140,7 @@
       node.style.setProperty('--x', d.x);
       node.style.setProperty('--y', d.y);
       node.style.setProperty('--s', d.s);
+      node.style.setProperty('--dep', (0.9 + 0.22 * (d.y / 100)).toFixed(3));
       node.style.setProperty('--d', 420 + i * 75 + 'ms');
       node.style.zIndex = i;
       const inner = document.createElement('div');
@@ -267,7 +268,7 @@
     if (!el.cardBase) return;
     const w = el.cardBase.offsetWidth;
     if (!w) return;
-    const unit = (w * (10.4 / 16)) / 100;
+    const unit = (w * (10.4 / 16)) / 100 * (window.DECO_SCALE || 1);
     el.decoLayer.style.setProperty('--u', unit.toFixed(3) + 'px');
   }
 

@@ -29,9 +29,68 @@
   function petalShape(x, y, rot, s, fill, op) {
     return `<ellipse cx="${x}" cy="${y}" rx="${7 * s}" ry="${4 * s}" fill="${fill}" opacity="${op}" transform="rotate(${rot} ${x} ${y})"/>`;
   }
+  /* 곡선 소나무 실루엣: 밑동(x,y)에서 위로 자라는 한지 그림풍 소나무 (구름 같은 잎 뭉치) */
   function pineSil(x, y, s, fill) {
-    return `<g transform="translate(${x} ${y}) scale(${s})" fill="${fill}">
-      <path d="M0 0 L-22 -34 L-10 -34 L-34 -72 L-16 -72 L-46 -118 L-8 -118 L-8 -140 L8 -140 L8 -118 L46 -118 L16 -72 L34 -72 L10 -34 L22 -34 Z"/>
+    return `<g transform="translate(${x} ${y}) scale(${s})">
+      <g fill="none" stroke="${fill}" stroke-linecap="round">
+        <path d="M0 0 C -3 -30 -11 -62 -3 -92 C 1 -106 5 -116 8 -124" stroke-width="10"/>
+        <path d="M-2 -64 C -14 -66 -24 -72 -34 -84" stroke-width="5.5"/>
+        <path d="M3 -94 C 13 -94 22 -98 30 -108" stroke-width="5"/>
+      </g>
+      ${cloudPuff(-38, -88, 0.46, fill, 1)}
+      ${cloudPuff(32, -112, 0.44, fill, 1)}
+      ${cloudPuff(4, -128, 0.64, fill, 1)}
+    </g>`;
+  }
+  /* 곡선 기와지붕 집 실루엣 (cx 중심, baseY 밑동, w 폭, h 높이) */
+  function hanokSil(cx, baseY, w, h, fill, opts) {
+    opts = opts || {};
+    const hw = w / 2;
+    const topY = baseY - h;
+    const roofBase = baseY - h * 0.34;
+    const eaveY = roofBase - h * 0.03;
+    const slopeH = eaveY - topY;
+    const roofTop = `M${(cx - hw).toFixed(1)} ${eaveY.toFixed(1)} ` +
+      `C${(cx - hw * 0.76).toFixed(1)} ${(eaveY - slopeH * 0.1).toFixed(1)} ${(cx - hw * 0.5).toFixed(1)} ${(topY + slopeH * 0.44).toFixed(1)} ${(cx - hw * 0.24).toFixed(1)} ${topY.toFixed(1)} ` +
+      `Q${cx.toFixed(1)} ${(topY + h * 0.015).toFixed(1)} ${(cx + hw * 0.24).toFixed(1)} ${topY.toFixed(1)} ` +
+      `C${(cx + hw * 0.5).toFixed(1)} ${(topY + slopeH * 0.44).toFixed(1)} ${(cx + hw * 0.76).toFixed(1)} ${(eaveY - slopeH * 0.1).toFixed(1)} ${(cx + hw).toFixed(1)} ${eaveY.toFixed(1)}`;
+    const roof = `${roofTop} ` +
+      `Q${(cx + hw * 0.55).toFixed(1)} ${(roofBase + h * 0.09).toFixed(1)} ${cx.toFixed(1)} ${(roofBase + h * 0.09).toFixed(1)} ` +
+      `Q${(cx - hw * 0.55).toFixed(1)} ${(roofBase + h * 0.09).toFixed(1)} ${(cx - hw).toFixed(1)} ${eaveY.toFixed(1)} Z`;
+    const wall = `<rect x="${(cx - hw * 0.66).toFixed(1)}" y="${(roofBase - h * 0.04).toFixed(1)}" width="${(hw * 1.32).toFixed(1)}" height="${(baseY - roofBase + h * 0.04 + 2).toFixed(1)}" rx="${(h * 0.05).toFixed(1)}" fill="${fill}"/>`;
+    return `<g opacity="${opts.op == null ? 1 : opts.op}">
+      ${wall}
+      <path d="${roof}" fill="${fill}"/>
+      ${opts.snow ? `<path d="${roofTop}" fill="none" stroke="${opts.snow}" stroke-width="${opts.snowW || Math.max(3, h * 0.06)}" stroke-linecap="round" stroke-linejoin="round" opacity="${opts.snowOp == null ? 0.9 : opts.snowOp}"/>` : ''}
+    </g>`;
+  }
+  /* 기와집 벽의 둥근 불빛 창 */
+  function hanokLights(cx, baseY, w, h, n, color, op) {
+    const roofBase = baseY - h * 0.34;
+    const wallH = baseY - roofBase;
+    const ww = Math.min(w * 0.13, wallH * 1.05);
+    const wh = wallH * 0.52;
+    const gap = ww * 0.75;
+    const total = n * ww + (n - 1) * gap;
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      const x = cx - total / 2 + i * (ww + gap);
+      const y = roofBase + (wallH - wh) * 0.58;
+      s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${ww.toFixed(1)}" height="${wh.toFixed(1)}" rx="${(ww * 0.2).toFixed(1)}" fill="${color}" opacity="${op == null ? 0.72 : op}"/>`;
+    }
+    return s;
+  }
+  /* 겹겹이 둥근 모란 실루엣 */
+  function peonySil(cx, cy, r, fill, core, op) {
+    return `<g transform="translate(${cx} ${cy})" opacity="${op == null ? 0.34 : op}">
+      <g fill="${fill}">
+        <circle cx="${(-r * 0.48).toFixed(1)}" cy="${(r * 0.12).toFixed(1)}" r="${(r * 0.52).toFixed(1)}"/>
+        <circle cx="${(r * 0.48).toFixed(1)}" cy="${(r * 0.12).toFixed(1)}" r="${(r * 0.52).toFixed(1)}"/>
+        <circle cx="0" cy="${(-r * 0.42).toFixed(1)}" r="${(r * 0.56).toFixed(1)}"/>
+        <circle cx="${(-r * 0.3).toFixed(1)}" cy="${(r * 0.52).toFixed(1)}" r="${(r * 0.46).toFixed(1)}"/>
+        <circle cx="${(r * 0.3).toFixed(1)}" cy="${(r * 0.52).toFixed(1)}" r="${(r * 0.46).toFixed(1)}"/>
+      </g>
+      ${core ? `<circle cx="0" cy="${(r * 0.05).toFixed(1)}" r="${(r * 0.36).toFixed(1)}" fill="${core}"/>` : ''}
     </g>`;
   }
   function poi(x, c, o) {
@@ -48,6 +107,7 @@
         <linearGradient id="${u}m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9A4E70"/><stop offset="1" stop-color="#6B3A62"/></linearGradient>
         <linearGradient id="${u}m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B3A68"/><stop offset="1" stop-color="#392C56"/></linearGradient>
         <linearGradient id="${u}m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E3558"/><stop offset="1" stop-color="#1B2340"/></linearGradient>
+        <linearGradient id="${u}mist" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFE7B8" stop-opacity="0"/><stop offset=".5" stop-color="#FFE7B8" stop-opacity=".38"/><stop offset="1" stop-color="#FFE7B8" stop-opacity="0"/></linearGradient>
       </defs>
       <rect width="800" height="560" fill="url(#${u}sky)"/>
       ${starDot(90, 60, 2, '#FFF4D3', 0.7)}${starDot(210, 36, 1.4, '#FFF4D3', 0.6)}${starDot(640, 46, 2, '#FFF4D3', 0.7)}${starDot(730, 96, 1.5, '#FFF4D3', 0.55)}${sparkle(560, 70, 6, '#FFF4D3', 0.7)}${sparkle(140, 120, 5, '#FFE9A8', 0.6)}
@@ -57,12 +117,17 @@
       <path d="M236 352 q44 -18 104 -6 q52 10 114 4 q42 -4 96 6 q-24 14 -74 12 q-88 -2 -152 0 q-56 2 -88 -16 z" fill="#FFD595" opacity=".45"/>
       <path d="M112 390 q30 -12 74 -4 q30 6 54 0 q28 8 0 16 q-64 6 -128 -2 z" fill="#FFC98A" opacity=".4"/>
       <path d="M540 380 q40 -14 96 -2 q30 8 62 4 q0 12 -58 14 q-70 2 -100 -16 z" fill="#FFC98A" opacity=".38"/>
-      <path d="M0 448 L120 392 L212 442 L312 372 L408 452 L500 400 L602 456 L700 392 L800 444 L800 560 L0 560 Z" fill="url(#${u}m1)" opacity=".85"/>
-      <path d="M0 490 L110 452 L190 486 L290 424 L392 494 L482 450 L590 500 L690 446 L800 492 L800 560 L0 560 Z" fill="url(#${u}m2)"/>
-      <path d="M0 530 L140 500 L262 534 L400 488 L522 534 L660 502 L800 532 L800 560 L0 560 Z" fill="url(#${u}m3)"/>
-      <path d="M0 490 L110 452 L190 486 L290 424 L392 494" fill="none" stroke="#F3C27A" stroke-width="2" opacity=".28"/>
-      <path d="M482 450 L590 500 L690 446 L800 492" fill="none" stroke="#F3C27A" stroke-width="2" opacity=".22"/>
-      ${pineSil(58, 560, 1.05, '#131A30')}${pineSil(742, 566, 1.2, '#10162A')}${pineSil(690, 566, 0.72, '#18203A')}
+      <!-- 겹겹이 부드러운 곡선 능선 -->
+      <path d="M0 424 C 64 402 128 386 200 396 C 268 406 322 424 398 426 C 470 428 520 396 596 388 C 668 380 736 404 800 412 L800 560 L0 560 Z" fill="url(#${u}m1)" opacity=".9"/>
+      <path d="M0 462 C 74 444 146 436 214 446 C 288 456 348 458 424 450 C 502 442 566 438 640 450 C 708 460 756 452 800 448 L800 560 L0 560 Z" fill="url(#${u}m2)"/>
+      <path d="M0 500 C 90 486 172 480 258 490 C 346 500 420 492 506 490 C 596 488 692 502 800 492 L800 560 L0 560 Z" fill="url(#${u}m3)"/>
+      <path d="M0 424 C 64 402 128 386 200 396 C 268 406 322 424 398 426 C 470 428 520 396 596 388 C 668 380 736 404 800 412" fill="none" stroke="#F7D096" stroke-width="2.4" opacity=".38" stroke-linecap="round"/>
+      <path d="M0 462 C 74 444 146 436 214 446 C 288 456 348 458 424 450 C 502 442 566 438 640 450 C 708 460 756 452 800 448" fill="none" stroke="#F3C27A" stroke-width="2" opacity=".25" stroke-linecap="round"/>
+      <!-- 안개 띠 -->
+      <path d="M0 470 C 130 458 260 466 400 462 C 540 458 660 468 800 458 L800 486 C 660 496 540 486 400 490 C 260 494 130 484 0 494 Z" fill="url(#${u}mist)" opacity=".55"/>
+      <!-- 곡선 소나무 실루엣 -->
+      ${pineSil(54, 486, 0.96, '#131A30')}${pineSil(108, 492, 0.58, '#1B2440')}
+      ${pineSil(744, 492, 1.02, '#10162A')}${pineSil(690, 492, 0.62, '#18203A')}
       <path d="M250 250 q8 -8 16 0 q8 -8 16 0 M310 220 q6 -6 12 0 q6 -6 12 0 M560 230 q6 -6 12 0 q6 -6 12 0" fill="none" stroke="#2B2338" stroke-width="2" stroke-linecap="round" opacity=".65"/>`;
     },
 
@@ -125,10 +190,17 @@
       <g transform="translate(34 388)">
         <path d="M0 96 C 80 70, 150 44, 240 30" fill="none" stroke="#5A3E2B" stroke-width="11" stroke-linecap="round"/>
         <path d="M120 58 C 152 84, 178 100, 212 108" fill="none" stroke="#5A3E2B" stroke-width="6" stroke-linecap="round"/>
-        <g stroke="#2F5E44" stroke-width="3.2" stroke-linecap="round" opacity=".8">
-          ${Array.from({ length: 10 }, (_, i) => {
-            const bx = 24 + i * 22, by = 86 - i * 5.5;
-            return `<path d="M${bx} ${by} l${-10 + (i % 3) * 7} ${24 + (i % 2) * 6}"/><path d="M${bx} ${by} l${20} ${16 + (i % 3) * 5}"/>`;
+        <g stroke="#2F5E44" stroke-width="2.2" stroke-linecap="round" opacity=".62" fill="none">
+          ${Array.from({ length: 9 }, (_, i) => {
+            const bx = 30 + i * 24, by = 84 - i * 5.4;
+            let ns = '';
+            for (let k = 0; k < 5; k++) {
+              const a = ((18 + k * 36) * Math.PI) / 180;
+              const ax = bx + Math.cos(a) * 21, ay = by + Math.sin(a) * 21;
+              const mx = (bx + ax) / 2 + (k - 2) * 1.4, my = (by + ay) / 2 - 3;
+              ns += `<path d="M${bx.toFixed(1)} ${by.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${ax.toFixed(1)} ${ay.toFixed(1)}" opacity=".55"/>`;
+            }
+            return ns;
           }).join('')}
         </g>
         <circle cx="150" cy="86" r="15" fill="#F4A04A" stroke="#B9421A" stroke-width="1.6"/><path d="M150 73 q8 -7 14 0 q-7 4 -14 0 z" fill="#4E7A46"/>
@@ -155,16 +227,17 @@
       ${cloudPuff(118, 196, 1.0, '#5C6A99', 0.5)}${cloudPuff(738, 228, 0.8, '#5C6A99', 0.42)}
       <g>
         <path d="M0 420 Q 90 380 190 396 Q 300 376 400 400 Q 510 378 620 398 Q 720 384 800 410 L 800 560 L 0 560 Z" fill="#161E3E"/>
-        <path d="M60 470 H 220 V 560 H 60 Z" fill="#0F1632"/><path d="M560 470 H 740 V 560 H 560 Z" fill="#0F1632"/>
-        <path d="M120 470 H 210 V 540 H 120 Z" fill="#F3C25A" opacity=".7"/><path d="M608 470 H 690 V 540 H 608 Z" fill="#F3C25A" opacity=".62"/>
-        <path d="M100 470 l20 -14 l20 14 M590 470 l20 -14 l20 14" fill="none" stroke="#0F1632" stroke-width="4"/>
-        <g opacity=".8">
-          <circle cx="300" cy="432" r="7" fill="#FFB26B"/><circle cx="300" cy="432" r="22" fill="#FFB26B" opacity=".18"/>
-          <circle cx="498" cy="440" r="7" fill="#FFB26B"/><circle cx="498" cy="440" r="22" fill="#FFB26B" opacity=".18"/>
-          <circle cx="392" cy="446" r="5" fill="#FFD76A"/><circle cx="392" cy="446" r="16" fill="#FFD76A" opacity=".16"/>
+        <!-- 곡선 기와집 실루엣 -->
+        ${hanokSil(128, 468, 168, 62, '#0F1632')}${hanokLights(128, 468, 168, 62, 3, '#F3C25A', 0.78)}
+        ${hanokSil(666, 474, 182, 66, '#0F1632')}${hanokLights(666, 474, 182, 66, 3, '#F3C25A', 0.72)}
+        ${hanokSil(392, 480, 118, 44, '#101836')}${hanokLights(392, 480, 118, 44, 2, '#F3C25A', 0.58)}
+        <path d="M0 500 C 120 486 240 492 400 494 C 560 496 690 484 800 492 L800 560 L0 560 Z" fill="#0F1632" opacity=".92"/>
+        <!-- 초롱 불빛 -->
+        <g opacity=".85">
+          <circle cx="300" cy="430" r="6" fill="#FFB26B"/><circle cx="300" cy="430" r="20" fill="#FFB26B" opacity=".18"/>
+          <circle cx="498" cy="438" r="6" fill="#FFB26B"/><circle cx="498" cy="438" r="20" fill="#FFB26B" opacity=".18"/>
         </g>
-      </g>
-      <g opacity=".5" stroke="#8FA6DA" stroke-width="1.5" fill="none"><path d="M0 474 H 800"/></g>`;
+      </g>`;
     },
 
     /* 6. 떡국 (전통·복) */
@@ -265,11 +338,14 @@
       ${burst(150, 330, 86, ['#9CD3F7', '#FFD76A', '#FFB3D1'])}
       ${burst(682, 392, 78, ['#FFD76A', '#FF8A6B', '#9CD3F7'])}
       ${burst(240, 118, 62, ['#9CD3F7', '#FFB3D1', '#FFD76A'])}
-      <g fill="#0A0F26">
-        <path d="M0 470 L 60 470 L 60 430 L 120 430 L 120 462 L 210 462 L 210 404 L 280 404 L 280 458 L 372 458 L 372 424 L 450 424 L 450 464 L 548 464 L 548 414 L 630 414 L 630 460 L 720 460 L 720 434 L 800 434 L 800 560 L 0 560 Z"/>
-      </g>
-      <g fill="#F3C25A" opacity=".65">${[[84, 452], [146, 446], [238, 434], [252, 446], [404, 444], [422, 450], [574, 438], [596, 452], [662, 446], [746, 446], [764, 452]].map((p) => `<rect x="${p[0]}" y="${p[1]}" width="7" height="9" rx="1"/>`).join('')}</g>
-      <path d="M0 520 Q 210 486 420 512 Q 620 536 800 500 L 800 560 L 0 560 Z" fill="#080C20"/>`;
+      <!-- 달빛 아래 부드러운 마을 능선 -->
+      <path d="M0 480 C 80 462 160 456 244 466 C 330 476 402 480 486 470 C 570 460 690 464 800 474 L800 560 L0 560 Z" fill="#0A0F26" opacity=".94"/>
+      <path d="M0 518 C 120 498 240 508 360 516 C 484 524 630 506 800 514 L800 560 L0 560 Z" fill="#080C20"/>
+      <!-- 곡선 기와지붕 마을 실루엣 -->
+      ${hanokSil(118, 468, 128, 46, '#060A1C')}${hanokLights(118, 468, 128, 46, 3, '#F3C25A', 0.74)}
+      ${hanokSil(256, 472, 96, 36, '#070C1F')}${hanokLights(256, 472, 96, 36, 2, '#F3C25A', 0.66)}
+      ${hanokSil(628, 470, 138, 50, '#060A1C')}${hanokLights(628, 470, 138, 50, 3, '#F3C25A', 0.74)}
+      ${hanokSil(726, 474, 92, 34, '#070C1F')}${hanokLights(726, 474, 92, 34, 2, '#F3C25A', 0.64)}`;
     },
 
     /* 10. 달빛 기와마을 겨울 */
@@ -287,12 +363,12 @@
         <path d="M0 400 Q 120 360 240 380 Q 360 400 480 372 Q 600 346 720 376 Q 760 386 800 372 L 800 560 L 0 560 Z"/>
       </g>
       <g>
-        <g transform="translate(80 404)"><path d="M-40 0 Q -20 -12 0 -44 Q 40 -58 80 -44 Q 108 -96 150 -104 Q 192 -96 220 -44 Q 260 -58 300 -44 Q 320 -12 340 0 Q 300 -4 284 -14 Q 150 -34 16 -14 Q 0 -4 -40 0 Z" fill="#2A3054"/><path d="M-28 -2 Q -12 -12 4 -38 Q 42 -50 80 -38 Q 108 -88 150 -96 Q 192 -88 220 -38 Q 258 -50 296 -38 Q 312 -12 328 -2" fill="none" stroke="#F4EFE6" stroke-width="7" stroke-linecap="round" opacity=".9"/></g>
-        <g transform="translate(470 432)"><path d="M-34 0 Q -16 -10 0 -38 Q 34 -50 70 -38 Q 94 -84 132 -92 Q 170 -84 194 -38 Q 228 -50 264 -38 Q 282 -10 300 0 Q 264 -4 250 -12 Q 132 -30 14 -12 Q 0 -4 -34 0 Z" fill="#232A4C"/><path d="M-24 -2 Q -10 -12 4 -34 Q 36 -46 70 -34 Q 94 -78 132 -86 Q 170 -78 194 -34 Q 226 -46 260 -34 Q 276 -12 292 -2" fill="none" stroke="#F4EFE6" stroke-width="6" stroke-linecap="round" opacity=".9"/></g>
-        <rect x="130" y="462" width="130" height="98" fill="#2B2A4A"/><rect x="560" y="470" width="150" height="90" fill="#2B2A4A"/>
-        <rect x="168" y="486" width="52" height="52" rx="3" fill="#F3B85A" opacity=".85"/><rect x="620" y="496" width="54" height="46" rx="3" fill="#F3B85A" opacity=".8"/>
-        <path d="M168 486 v52 M194 486 v52 M220 486 v52 M620 496 v46 M647 496 v46 M674 496 v46" stroke="#2B2A4A" stroke-width="3"/>
-        <rect x="368" y="478" width="120" height="82" fill="#272848"/><rect x="402" y="502" width="52" height="58" rx="4" fill="#F3B85A" opacity=".7"/>
+        <!-- 눈 덮인 곡선 기와집 -->
+        ${hanokSil(156, 452, 228, 78, '#2A3054', { snow: '#F4EFE6', snowW: 6, snowOp: 0.9 })}${hanokLights(156, 452, 228, 78, 2, '#F3B85A', 0.85)}
+        ${hanokSil(622, 458, 244, 84, '#262C50', { snow: '#F4EFE6', snowW: 6, snowOp: 0.86 })}${hanokLights(622, 458, 244, 84, 2, '#F3B85A', 0.8)}
+        ${hanokSil(376, 452, 118, 44, '#272E52', { snow: '#F4EFE6', snowW: 4.5, snowOp: 0.8 })}${hanokLights(376, 452, 118, 44, 1, '#F3B85A', 0.7)}
+        <!-- 앞쪽 눈언덕 -->
+        <path d="M0 488 C 120 472 240 480 400 488 C 560 496 690 476 800 484 L800 560 L0 560 Z" fill="#1B2244" opacity=".92"/>
       </g>
       <path d="M0 544 Q 200 514 400 534 Q 600 552 800 520 L 800 560 L 0 560 Z" fill="#E9EDF7" opacity=".85"/>`;
     },
@@ -408,7 +484,9 @@
         ${[56, 230, 404, 578, 752].map((x) => `<path d="M${x} 46 V 476" stroke="#C9A26A" stroke-width="2" opacity=".6"/>`).join('')}
       </g>
       <circle cx="400" cy="196" r="190" fill="url(#${u}sun)"/><circle cx="400" cy="196" r="70" fill="#F3C56E" opacity=".65"/>
-      <g opacity=".35" fill="#E8A0B4"><circle cx="140" cy="380" r="34"/><circle cx="200" cy="404" r="26"/><circle cx="660" cy="370" r="36"/><circle cx="604" cy="406" r="24"/><circle cx="420" cy="410" r="30"/></g>
+      <g>
+        ${peonySil(140, 380, 34, '#E8A0B4', '#F6C6D4', 0.35)}${peonySil(200, 404, 26, '#E8A0B4', '#F6C6D4', 0.33)}${peonySil(660, 370, 36, '#E8A0B4', '#F6C6D4', 0.35)}${peonySil(604, 406, 24, '#E8A0B4', '#F6C6D4', 0.31)}${peonySil(420, 410, 30, '#E8A0B4', '#F6C6D4', 0.3)}
+      </g>
       <g opacity=".4" fill="none" stroke="#5A8C5E" stroke-width="4" stroke-linecap="round"><path d="M140 414 q-4 26 6 48 M200 426 q4 16 14 26 M660 406 q4 24 -4 48 M604 428 q-2 14 -10 24"/></g>
       ${swirl(96, 100, 0.8, '#B98A4C', 0.35)}${swirl(700, 100, 0.8, '#B98A4C', 0.35)}
       <path d="M0 516 Q 200 490 400 508 Q 600 526 800 496 L 800 560 L 0 560 Z" fill="#E3C0B0" opacity=".7"/>`;
@@ -563,9 +641,13 @@
     family: { title: '우리 가족 새해에도 건강하세요', message: '새해에는 온 가족이 함께 웃는 일이 더 많기를 바라. 정미년 한 해, 복 많이 받고 건강하세요!' },
   };
 
+  /* 팝업 장식 기본 스케일 (무대 CSS·PNG/동영상 렌더러 공통) */
+  const DECO_SCALE = 1.3;
+
   global.CATS = CATS;
   global.PRESETS = PRESETS;
   global.PRESET_MAP = PRESET_MAP;
+  global.DECO_SCALE = DECO_SCALE;
   global.sceneSVG = sceneSVG;
   global.QUICK_PHRASES = QUICK;
 })(window);
